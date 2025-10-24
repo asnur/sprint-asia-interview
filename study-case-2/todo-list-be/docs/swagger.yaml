@@ -1,0 +1,820 @@
+basePath: /sprint-asia-todo/v1
+definitions:
+  todo-list-be_internal_inbound_http_model_subtasks.CreateSubTaskRequest:
+    properties:
+      due_date:
+        type: string
+      is_completed:
+        type: boolean
+      position:
+        minimum: 0
+        type: integer
+      task_id:
+        minimum: 1
+        type: integer
+      title:
+        maxLength: 255
+        minLength: 1
+        type: string
+    required:
+    - due_date
+    - task_id
+    - title
+    type: object
+  todo-list-be_internal_inbound_http_model_subtasks.UpdateSubTaskRequest:
+    properties:
+      due_date:
+        type: string
+      id:
+        minimum: 1
+        type: integer
+      position:
+        minimum: 0
+        type: integer
+      title:
+        maxLength: 255
+        minLength: 1
+        type: string
+    required:
+    - id
+    type: object
+  todo-list-be_internal_inbound_http_model_tasks.CreateTaskRequest:
+    properties:
+      deadline:
+        type: string
+      description:
+        maxLength: 1000
+        type: string
+      priority:
+        maximum: 5
+        minimum: 1
+        type: integer
+      title:
+        maxLength: 255
+        minLength: 1
+        type: string
+    required:
+    - deadline
+    - priority
+    - title
+    type: object
+  todo-list-be_internal_inbound_http_model_tasks.UpdateTaskRequest:
+    properties:
+      deadline:
+        type: string
+      description:
+        maxLength: 1000
+        type: string
+      id:
+        minimum: 1
+        type: integer
+      priority:
+        maximum: 5
+        minimum: 1
+        type: integer
+      status:
+        enum:
+        - pending
+        - in_progress
+        - completed
+        type: string
+      title:
+        maxLength: 255
+        minLength: 1
+        type: string
+    required:
+    - id
+    type: object
+  todo-list-be_internal_inbound_http_model_user.LoginRequest:
+    properties:
+      password:
+        type: string
+      username:
+        type: string
+    required:
+    - password
+    - username
+    type: object
+  todo-list-be_internal_inbound_http_model_user.RegisterRequest:
+    properties:
+      email:
+        type: string
+      password:
+        maxLength: 50
+        minLength: 6
+        type: string
+      username:
+        maxLength: 20
+        minLength: 3
+        type: string
+    required:
+    - email
+    - password
+    - username
+    type: object
+  todo-list-be_internal_usecase_model_subtasks.SubTaskCompleteResponse:
+    properties:
+      id:
+        type: integer
+    type: object
+  todo-list-be_internal_usecase_model_subtasks.SubTaskCreateResponse:
+    properties:
+      id:
+        type: integer
+    type: object
+  todo-list-be_internal_usecase_model_subtasks.SubTaskDeleteResponse:
+    properties:
+      id:
+        type: integer
+    type: object
+  todo-list-be_internal_usecase_model_subtasks.SubTaskUpdateResponse:
+    properties:
+      id:
+        type: integer
+    type: object
+  todo-list-be_internal_usecase_model_tasks.TaskCompleteResponse:
+    properties:
+      id:
+        type: integer
+    type: object
+  todo-list-be_internal_usecase_model_tasks.TaskCreateResponse:
+    properties:
+      id:
+        type: integer
+    type: object
+  todo-list-be_internal_usecase_model_tasks.TaskDeleteResponse:
+    properties:
+      id:
+        type: integer
+    type: object
+  todo-list-be_internal_usecase_model_tasks.TaskGetListResponse:
+    properties:
+      tasks:
+        items:
+          $ref: '#/definitions/todo-list-be_internal_usecase_model_tasks.TaskGetResponse'
+        type: array
+    type: object
+  todo-list-be_internal_usecase_model_tasks.TaskGetResponse:
+    properties:
+      completed_at:
+        type: string
+      deadline:
+        type: string
+      description:
+        type: string
+      id:
+        type: integer
+      overdue:
+        type: boolean
+      priority:
+        type: integer
+      status:
+        type: string
+      sub_tasks:
+        items:
+          $ref: '#/definitions/todo-list-be_internal_usecase_model_tasks.TaskGetSubTasksResponse'
+        type: array
+      title:
+        type: string
+    type: object
+  todo-list-be_internal_usecase_model_tasks.TaskGetSubTasksResponse:
+    properties:
+      completed_at:
+        type: string
+      due_date:
+        type: string
+      id:
+        type: integer
+      is_completed:
+        type: boolean
+      overdue:
+        type: boolean
+      position:
+        type: integer
+      title:
+        type: string
+    type: object
+  todo-list-be_internal_usecase_model_tasks.TaskUpdateResponse:
+    properties:
+      id:
+        type: integer
+    type: object
+  todo-list-be_internal_usecase_model_user.LoginResponse:
+    properties:
+      access_token:
+        type: string
+      refresh_token:
+        type: string
+    type: object
+  todo-list-be_internal_usecase_model_user.ProfileResponse:
+    properties:
+      email:
+        type: string
+      id:
+        type: integer
+      username:
+        type: string
+    type: object
+  todo-list-be_internal_usecase_model_user.RegisterResponse:
+    properties:
+      email:
+        type: string
+      username:
+        type: string
+    type: object
+  todo-list-be_pkg_utils.Error:
+    properties:
+      message:
+        type: string
+    type: object
+  todo-list-be_pkg_utils.Responses:
+    properties:
+      data: {}
+      error:
+        $ref: '#/definitions/todo-list-be_pkg_utils.Error'
+      message:
+        type: string
+      status:
+        type: integer
+    type: object
+host: localhost:3030
+info:
+  contact:
+    email: support@todolist.com
+    name: API Support
+  description: This is a todo list management API with authentication
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+  termsOfService: http://swagger.io/terms/
+  title: Todo List API
+  version: "1.0"
+paths:
+  /subtasks:
+    post:
+      consumes:
+      - application/json
+      description: Create a new subtask for a task
+      parameters:
+      - description: Create SubTask Request (task_id and title required)
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/todo-list-be_internal_inbound_http_model_subtasks.CreateSubTaskRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Subtask created successfully
+          schema:
+            allOf:
+            - $ref: '#/definitions/todo-list-be_pkg_utils.Responses'
+            - properties:
+                data:
+                  $ref: '#/definitions/todo-list-be_internal_usecase_model_subtasks.SubTaskCreateResponse'
+              type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/todo-list-be_pkg_utils.Responses'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/todo-list-be_pkg_utils.Responses'
+        "404":
+          description: Task not found
+          schema:
+            $ref: '#/definitions/todo-list-be_pkg_utils.Responses'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/todo-list-be_pkg_utils.Responses'
+      security:
+      - BearerAuth: []
+      summary: Create a new subtask
+      tags:
+      - Subtasks
+  /subtasks/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: Delete a specific subtask
+      parameters:
+      - description: Subtask ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Subtask deleted successfully
+          schema:
+            allOf:
+            - $ref: '#/definitions/todo-list-be_pkg_utils.Responses'
+            - properties:
+                data:
+                  $ref: '#/definitions/todo-list-be_internal_usecase_model_subtasks.SubTaskDeleteResponse'
+              type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/todo-list-be_pkg_utils.Responses'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/todo-list-be_pkg_utils.Responses'
+        "404":
+          description: Subtask not found
+          schema:
+            $ref: '#/definitions/todo-list-be_pkg_utils.Responses'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/todo-list-be_pkg_utils.Responses'
+      security:
+      - BearerAuth: []
+      summary: Delete a subtask
+      tags:
+      - Subtasks
+    put:
+      consumes:
+      - application/json
+      description: Update subtask information (title only)
+      parameters:
+      - description: Subtask ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Update SubTask Request (title required)
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/todo-list-be_internal_inbound_http_model_subtasks.UpdateSubTaskRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Subtask updated successfully
+          schema:
+            allOf:
+            - $ref: '#/definitions/todo-list-be_pkg_utils.Responses'
+            - properties:
+                data:
+                  $ref: '#/definitions/todo-list-be_internal_usecase_model_subtasks.SubTaskUpdateResponse'
+              type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/todo-list-be_pkg_utils.Responses'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/todo-list-be_pkg_utils.Responses'
+        "404":
+          description: Subtask not found
+          schema:
+            $ref: '#/definitions/todo-list-be_pkg_utils.Responses'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/todo-list-be_pkg_utils.Responses'
+      security:
+      - BearerAuth: []
+      summary: Update a subtask
+      tags:
+      - Subtasks
+  /subtasks/{id}/complete:
+    post:
+      consumes:
+      - application/json
+      description: Mark a subtask as completed (parent task will auto-complete if
+        all subtasks done)
+      parameters:
+      - description: Subtask ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Subtask completed successfully
+          schema:
+            allOf:
+            - $ref: '#/definitions/todo-list-be_pkg_utils.Responses'
+            - properties:
+                data:
+                  $ref: '#/definitions/todo-list-be_internal_usecase_model_subtasks.SubTaskCompleteResponse'
+              type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/todo-list-be_pkg_utils.Responses'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/todo-list-be_pkg_utils.Responses'
+        "404":
+          description: Subtask not found
+          schema:
+            $ref: '#/definitions/todo-list-be_pkg_utils.Responses'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/todo-list-be_pkg_utils.Responses'
+      security:
+      - BearerAuth: []
+      summary: Mark subtask as complete
+      tags:
+      - Subtasks
+  /tasks:
+    get:
+      consumes:
+      - application/json
+      description: Get paginated list of tasks for authenticated user with optional
+        status filter
+      parameters:
+      - description: Task Status
+        enum:
+        - pending
+        - in_progress
+        - completed
+        in: query
+        name: status
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Tasks retrieved successfully
+          schema:
+            allOf:
+            - $ref: '#/definitions/todo-list-be_pkg_utils.Responses'
+            - properties:
+                data:
+                  $ref: '#/definitions/todo-list-be_internal_usecase_model_tasks.TaskGetListResponse'
+              type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/todo-list-be_pkg_utils.Responses'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/todo-list-be_pkg_utils.Responses'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/todo-list-be_pkg_utils.Responses'
+      security:
+      - BearerAuth: []
+      summary: Get list of tasks
+      tags:
+      - Tasks
+    post:
+      consumes:
+      - application/json
+      description: Create a new task for the authenticated user
+      parameters:
+      - description: Create Task Request (title, description, priority 1-5, deadline
+          required)
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/todo-list-be_internal_inbound_http_model_tasks.CreateTaskRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Task created successfully
+          schema:
+            allOf:
+            - $ref: '#/definitions/todo-list-be_pkg_utils.Responses'
+            - properties:
+                data:
+                  $ref: '#/definitions/todo-list-be_internal_usecase_model_tasks.TaskCreateResponse'
+              type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/todo-list-be_pkg_utils.Responses'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/todo-list-be_pkg_utils.Responses'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/todo-list-be_pkg_utils.Responses'
+      security:
+      - BearerAuth: []
+      summary: Create a new task
+      tags:
+      - Tasks
+  /tasks/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: Delete a task and all its subtasks
+      parameters:
+      - description: Task ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Task deleted successfully
+          schema:
+            allOf:
+            - $ref: '#/definitions/todo-list-be_pkg_utils.Responses'
+            - properties:
+                data:
+                  $ref: '#/definitions/todo-list-be_internal_usecase_model_tasks.TaskDeleteResponse'
+              type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/todo-list-be_pkg_utils.Responses'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/todo-list-be_pkg_utils.Responses'
+        "404":
+          description: Task not found
+          schema:
+            $ref: '#/definitions/todo-list-be_pkg_utils.Responses'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/todo-list-be_pkg_utils.Responses'
+      security:
+      - BearerAuth: []
+      summary: Delete a task
+      tags:
+      - Tasks
+    get:
+      consumes:
+      - application/json
+      description: Get detailed information of a specific task
+      parameters:
+      - description: Task ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Task retrieved successfully
+          schema:
+            allOf:
+            - $ref: '#/definitions/todo-list-be_pkg_utils.Responses'
+            - properties:
+                data:
+                  $ref: '#/definitions/todo-list-be_internal_usecase_model_tasks.TaskGetResponse'
+              type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/todo-list-be_pkg_utils.Responses'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/todo-list-be_pkg_utils.Responses'
+        "404":
+          description: Task not found
+          schema:
+            $ref: '#/definitions/todo-list-be_pkg_utils.Responses'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/todo-list-be_pkg_utils.Responses'
+      security:
+      - BearerAuth: []
+      summary: Get task by ID
+      tags:
+      - Tasks
+    put:
+      consumes:
+      - application/json
+      description: 'Update task information (partial update supported). Status can
+        be: pending, in_progress, or completed'
+      parameters:
+      - description: Task ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Update Task Request (all fields optional)
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/todo-list-be_internal_inbound_http_model_tasks.UpdateTaskRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Task updated successfully
+          schema:
+            allOf:
+            - $ref: '#/definitions/todo-list-be_pkg_utils.Responses'
+            - properties:
+                data:
+                  $ref: '#/definitions/todo-list-be_internal_usecase_model_tasks.TaskUpdateResponse'
+              type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/todo-list-be_pkg_utils.Responses'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/todo-list-be_pkg_utils.Responses'
+        "404":
+          description: Task not found
+          schema:
+            $ref: '#/definitions/todo-list-be_pkg_utils.Responses'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/todo-list-be_pkg_utils.Responses'
+      security:
+      - BearerAuth: []
+      summary: Update a task
+      tags:
+      - Tasks
+  /tasks/{id}/complete:
+    post:
+      consumes:
+      - application/json
+      description: Mark a task as completed (all subtasks must be completed first)
+      parameters:
+      - description: Task ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Task completed successfully
+          schema:
+            allOf:
+            - $ref: '#/definitions/todo-list-be_pkg_utils.Responses'
+            - properties:
+                data:
+                  $ref: '#/definitions/todo-list-be_internal_usecase_model_tasks.TaskCompleteResponse'
+              type: object
+        "400":
+          description: Invalid request or incomplete subtasks
+          schema:
+            $ref: '#/definitions/todo-list-be_pkg_utils.Responses'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/todo-list-be_pkg_utils.Responses'
+        "404":
+          description: Task not found
+          schema:
+            $ref: '#/definitions/todo-list-be_pkg_utils.Responses'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/todo-list-be_pkg_utils.Responses'
+      security:
+      - BearerAuth: []
+      summary: Mark task as complete
+      tags:
+      - Tasks
+  /user/login:
+    post:
+      consumes:
+      - application/json
+      description: Authenticate user and return JWT token
+      parameters:
+      - description: Login Request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/todo-list-be_internal_inbound_http_model_user.LoginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Login successful
+          schema:
+            allOf:
+            - $ref: '#/definitions/todo-list-be_pkg_utils.Responses'
+            - properties:
+                data:
+                  $ref: '#/definitions/todo-list-be_internal_usecase_model_user.LoginResponse'
+              type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/todo-list-be_pkg_utils.Responses'
+        "401":
+          description: Invalid credentials
+          schema:
+            $ref: '#/definitions/todo-list-be_pkg_utils.Responses'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/todo-list-be_pkg_utils.Responses'
+      summary: User login
+      tags:
+      - Authentication
+  /user/profile:
+    get:
+      consumes:
+      - application/json
+      description: Get current authenticated user profile information
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Profile retrieved successfully
+          schema:
+            allOf:
+            - $ref: '#/definitions/todo-list-be_pkg_utils.Responses'
+            - properties:
+                data:
+                  $ref: '#/definitions/todo-list-be_internal_usecase_model_user.ProfileResponse'
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/todo-list-be_pkg_utils.Responses'
+        "404":
+          description: User not found
+          schema:
+            $ref: '#/definitions/todo-list-be_pkg_utils.Responses'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/todo-list-be_pkg_utils.Responses'
+      security:
+      - BearerAuth: []
+      summary: Get user profile
+      tags:
+      - User
+  /user/register:
+    post:
+      consumes:
+      - application/json
+      description: Register a new user account with username, email and password
+      parameters:
+      - description: Register Request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/todo-list-be_internal_inbound_http_model_user.RegisterRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: User registered successfully
+          schema:
+            allOf:
+            - $ref: '#/definitions/todo-list-be_pkg_utils.Responses'
+            - properties:
+                data:
+                  $ref: '#/definitions/todo-list-be_internal_usecase_model_user.RegisterResponse'
+              type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/todo-list-be_pkg_utils.Responses'
+        "409":
+          description: Username or email already exists
+          schema:
+            $ref: '#/definitions/todo-list-be_pkg_utils.Responses'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/todo-list-be_pkg_utils.Responses'
+      summary: Register a new user
+      tags:
+      - Authentication
+securityDefinitions:
+  BearerAuth:
+    description: Type "Bearer" followed by a space and JWT token.
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"
